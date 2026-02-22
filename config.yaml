@@ -1,0 +1,136 @@
+# 推荐系统配置文件
+# ===================
+
+# 数据配置
+data:
+  # 训练集比例
+  train_ratio: 0.8
+  # 最小交互数量阈值
+  min_interactions_user: 5
+  min_interactions_item: 5
+  # 稀疏度计算阈值
+  sparsity_threshold: 0.95
+
+# User-CF配置
+user_cf:
+  # 相似度计算方法: cosine, pearson, jaccard
+  similarity_method: "cosine"
+  # 邻居数量
+  k_neighbors: 20
+  # 最小相似度阈值
+  min_similarity: 0.1
+  # 评分预测权重
+  weight: 0.3
+
+# Item-CF配置
+item_cf:
+  # 相似度计算方法
+  similarity_method: "cosine"
+  # 邻居数量
+  k_neighbors: 20
+  # 最小相似度阈值
+  min_similarity: 0.1
+  # 评分预测权重
+  weight: 0.2
+
+# 内容推荐配置
+content_based:
+  # TF-IDF参数
+  tfidf:
+    max_features: 5000
+    min_df: 2
+    max_df: 0.95
+    ngram_range: (1, 2)
+  # 权重
+  weight: 0.2
+
+# SVD++配置
+svd_plus_plus:
+  # 隐因子维度
+  n_factors: 50
+  # 正则化参数
+  reg_u: 0.02
+  reg_i: 0.02
+  reg_bu: 0.02
+  reg_bi: 0.02
+  # 学习率
+  learning_rate: 0.005
+  # 最大迭代次数
+  n_epochs: 50
+  # 隐式反馈物品数量
+  n_implicit_items: 20
+  # 权重
+  weight: 0.3
+
+# 融合策略配置
+fusion:
+  # 策略类型: weighted, cascade, adaptive
+  strategy: "adaptive"
+  
+  # 加权融合配置
+  weighted:
+    # 初始权重（当数据密集时）
+    initial_weights:
+      user_cf: 0.3
+      item_cf: 0.2
+      content: 0.2
+      svd: 0.3
+    # 稀疏度区间阈值
+    sparsity_ranges:
+      - max_sparsity: 0.8
+        weights:
+          user_cf: 0.15
+          item_cf: 0.15
+          content: 0.4
+          svd: 0.3
+      - max_sparsity: 0.9
+        weights:
+          user_cf: 0.25
+          item_cf: 0.2
+          content: 0.25
+          svd: 0.3
+      - max_sparsity: 0.95
+        weights:
+          user_cf: 0.3
+          item_cf: 0.25
+          content: 0.15
+          svd: 0.3
+      - max_sparsity: 1.0
+        weights:
+          user_cf: 0.35
+          item_cf: 0.3
+          content: 0.1
+          svd: 0.25
+  
+  # 级联融合配置
+  cascade:
+    # 第一阶段（内容推荐）- 冷启动用户/物品
+    stage1:
+      method: "content"
+      top_k: 30
+    # 第二阶段（协同过滤）- 优化精度
+    stage2:
+      method: "ensemble"
+      top_k: 10
+    # 冷启动阈值（新用户交互数<5，新物品交互数<3）
+    cold_start_user_threshold: 5
+    cold_start_item_threshold: 3
+
+# 评估配置
+evaluation:
+  # K值设置
+  k_values: [5, 10, 20]
+  # 在线模拟参数
+  online_simulator:
+    simulation_days: 30
+    traffic_split: 0.1
+    min_exposure: 100
+
+# 输出配置
+output:
+  # 模型保存路径
+  model_dir: "./models"
+  # 结果保存路径
+  result_dir: "./results"
+  # 日志级别
+  log_level: "INFO"
